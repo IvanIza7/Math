@@ -757,7 +757,7 @@ export const QUESTIONS_REACTOR_POTENCIAS: ArenaQuestion[] = RAW_REACTOR_ITEMS.ma
 
   return {
     id: item.id,
-    question: item.fase >= 4 ? `Factoriza en números primos el número: $${item.expression}$` : `Calcula el resultado simplificado de:`,
+    question: item.fase >= 4 ? 'Factoriza en números primos el número:' : 'Calcula el resultado simplificado de:',
     latex: item.fase >= 4 ? item.expression : item.expression,
     options,
     correctKey,
@@ -778,7 +778,7 @@ export const DESAFIO_REACTOR_POTENCIAS: ArenaChallenge = {
   shortTitle: 'Reactor de Potencias y Factores',
   description: '50 reactivos progresivos en 4 fases: Signos y Cero, Leyes de Exponentes, Exponentes Negativos y Descomposición Prima con Bonus Diagnóstico de Atención.',
   totalExercises: 50,
-  passingScore: 35, // 70%
+  passingScore: 3, // 3/5
   color: '#8B5CF6',
   bgGradient: 'from-[#8B5CF6] to-[#6D28D9]',
   badgeBg: 'bg-[#FFE600] text-[#1E1E24]',

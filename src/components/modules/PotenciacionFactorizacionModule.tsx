@@ -190,7 +190,7 @@ export const PotenciacionFactorizacionModule: React.FC = () => {
 
           <div className="flex items-center justify-center text-4xl sm:text-5xl font-black text-white gap-2 font-mono py-2">
             <button
-              onClick={() => { playSound('tap'); setActiveAnatomy('base'); }}
+              onClick={() => { playSound('click'); setActiveAnatomy('base'); }}
               className={`transition-all px-2 py-1 rounded-xl cursor-pointer border-2 ${
                 activeAnatomy === 'base'
                   ? 'border-[#38bdf8] bg-[#38bdf8]/20 text-[#38bdf8]'
@@ -200,7 +200,7 @@ export const PotenciacionFactorizacionModule: React.FC = () => {
               4
             </button>
             <button
-              onClick={() => { playSound('tap'); setActiveAnatomy('exponente'); }}
+              onClick={() => { playSound('click'); setActiveAnatomy('exponente'); }}
               className={`text-2xl sm:text-3xl mb-4 transition-all px-2 py-0.5 rounded-lg cursor-pointer border-2 ${
                 activeAnatomy === 'exponente'
                   ? 'border-[#FFE600] bg-[#FFE600]/20 text-[#FFE600]'
@@ -212,7 +212,7 @@ export const PotenciacionFactorizacionModule: React.FC = () => {
             <span className="text-gray-400">=</span>
             <span className="text-xl sm:text-2xl text-gray-300 font-sans tracking-wide">4×4×4 =</span>
             <button
-              onClick={() => { playSound('tap'); setActiveAnatomy('potencia'); }}
+              onClick={() => { playSound('click'); setActiveAnatomy('potencia'); }}
               className={`transition-all px-2 py-1 rounded-xl cursor-pointer border-2 ${
                 activeAnatomy === 'potencia'
                   ? 'border-[#22C55E] bg-[#22C55E]/20 text-[#22C55E]'
@@ -358,7 +358,7 @@ export const PotenciacionFactorizacionModule: React.FC = () => {
             <button
               key={law.id}
               onClick={() => {
-                playSound('tap');
+                playSound('click');
                 setSelectedLawId(law.id);
               }}
               className={`px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider border-2 transition-all cursor-pointer ${
@@ -611,7 +611,7 @@ export const PotenciacionFactorizacionModule: React.FC = () => {
         <div className="flex items-center justify-between mb-3">
           <div className="flex gap-2">
             <button
-              onClick={() => { playSound('tap'); setLadderExample('72'); setLadderStep(5); }}
+              onClick={() => { playSound('click'); setLadderExample('72'); setLadderStep(5); }}
               className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border-2 transition-all cursor-pointer ${
                 ladderExample === '72' ? 'bg-[#1E1E24] text-white border-[#1E1E24]' : 'bg-white text-[#1E1E24]/60 border-[#1E1E24]/20'
               }`}
@@ -619,7 +619,7 @@ export const PotenciacionFactorizacionModule: React.FC = () => {
               Factorizar 72
             </button>
             <button
-              onClick={() => { playSound('tap'); setLadderExample('216'); setLadderStep(6); }}
+              onClick={() => { playSound('click'); setLadderExample('216'); setLadderStep(6); }}
               className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border-2 transition-all cursor-pointer ${
                 ladderExample === '216' ? 'bg-[#1E1E24] text-white border-[#1E1E24]' : 'bg-white text-[#1E1E24]/60 border-[#1E1E24]/20'
               }`}

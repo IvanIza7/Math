@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, CheckCircle2, XCircle, Trophy, Sparkles, X, RotateCcw
 import confetti from 'canvas-confetti';
 import { ArenaChallenge, ArenaQuestion } from '../data/arenaChallengesData';
 import { AlgebraicKeypad } from './AlgebraicKeypad';
+import { checkSmartAnswer } from '../utils/mathAnswerAudit';
 import { QuizMemphisIllustration } from './Illustrations';
 import { MathView } from '../utils/math';
 import { playSound } from '../utils/sound';
@@ -16,47 +17,9 @@ interface ArenaChallengeRunnerProps {
 }
 
 
-const normalizeValue = (val: string): string => {
-  return val
-    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
-    .replace(/\\cdot/g, '*')
-    .replace(/\\times/g, '*')
-    .replace(/[$%]/g, '')
-    .replace(/,/g, '')
-    .replace(/\s+/g, '')
-    .toLowerCase();
-};
-
-const checkSmartAnswer = (
-  userText: string,
-  targetKey: string,
-  acceptableAnswers?: string[]
-): boolean => {
-  const cleanUser = userText.trim();
-  const cleanTarget = targetKey.trim();
-
-  if (!cleanUser) return false;
-  if (cleanUser.toLowerCase() === cleanTarget.toLowerCase()) return true;
-
-  if (acceptableAnswers && acceptableAnswers.some(ans => ans.trim().toLowerCase() === cleanUser.toLowerCase())) {
-    return true;
-  }
-
-  const normUser = normalizeValue(cleanUser);
-  const normTarget = normalizeValue(cleanTarget);
-  if (normUser && normUser === normTarget) return true;
-
-  if (acceptableAnswers && acceptableAnswers.some(ans => normalizeValue(ans) === normUser)) {
-    return true;
-  }
-
-  const fUser = parseFloat(normUser);
-  const fTarget = parseFloat(normTarget);
-  if (!isNaN(fUser) && !isNaN(fTarget) && Math.abs(fUser - fTarget) < 0.0001) {
-    return true;
-  }
-
-  return false;
+const isLatexLike = (str?: string): boolean => {
+  if (!str) return false;
+  return str.includes('\\') || str.includes('^') || str.includes('²') || str.includes('³');
 };
 
 export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
@@ -65,13 +28,12 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
   onComplete,
   questionCount,
 }) => {
-  const desiredCount = questionCount || (challenge as any).sessionQuestionCount || challenge.totalExercises || 5;
+  const desiredCount = questionCount || (challenge as any).sessionQuestionCount || 5;
 
-  // Select questions from the question bank
+  // Select 5 (or desiredCount) random questions from the question bank
   const [sessionQuestions, setSessionQuestions] = useState<ArenaQuestion[]>(() => {
-    const isSequential = (challenge as any).isSequential || challenge.id === 'desafio-reactor-potencias';
-    const list = isSequential ? [...challenge.questions] : [...challenge.questions].sort(() => 0.5 - Math.random());
-    return list.slice(0, Math.min(desiredCount, list.length));
+    const shuffled = [...challenge.questions].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, Math.min(desiredCount, shuffled.length));
   });
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -91,28 +53,18 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
   const currentQ = sessionQuestions[currentIndex] || sessionQuestions[0];
   const totalQ = sessionQuestions.length;
 
+  // Let Enter advance to next question once answer is already checked
   useEffect(() => {
-    if (isFinished || isChecked) return;
-    if (currentQ?.inputType !== 'text') return;
-
+    if (isFinished || !isChecked || isReviewMode) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if active element is an input outside
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-
-      if (e.key >= '0' && e.key <= '9') {
-        setTextInput((prev) => prev + e.key);
-      } else if (e.key === '.' || e.key === ',') {
-        setTextInput((prev) => (prev.includes('.') ? prev : prev + '.'));
-      } else if (e.key === 'Backspace') {
-        setTextInput((prev) => prev.slice(0, -1));
-      } else if (e.key === 'Enter') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
         handleConfirmOrNext();
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFinished, isChecked, currentQ, textInput]);
+  }, [isFinished, isChecked, isReviewMode, currentIndex, totalQ]);
 
 
   useEffect(() => {
@@ -193,8 +145,8 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
         } else {
           isCorrect = selectedKey === currentQ.correctKey;
         }
-        const finalScore = score + (isCorrect ? 0 : 0);
-        const passingTarget = challenge.passingScore || Math.ceil(totalQ * 0.6);
+        const finalScore = score;
+        const passingTarget = Math.min(totalQ, (challenge.passingScore && challenge.passingScore <= totalQ) ? challenge.passingScore : Math.ceil(totalQ * 0.6));
         const passed = finalScore >= passingTarget;
 
         if (passed) {
@@ -216,9 +168,8 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
 
   const handleRestartRound = () => {
     playSound('click');
-    const isSequential = (challenge as any).isSequential || challenge.id === 'desafio-reactor-potencias';
-    const list = isSequential ? [...challenge.questions] : [...challenge.questions].sort(() => 0.5 - Math.random());
-    setSessionQuestions(list.slice(0, Math.min(desiredCount, list.length)));
+    const shuffled = [...challenge.questions].sort(() => 0.5 - Math.random());
+    setSessionQuestions(shuffled.slice(0, Math.min(desiredCount, shuffled.length)));
     setCurrentIndex(0);
     setSelectedKey(null);
     setTextInput('');
@@ -293,14 +244,14 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
                   <div className={`border p-3 rounded-xl ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                     <span className={`text-[10px] font-black uppercase block mb-1 ${isCorrect ? 'text-green-700' : 'text-red-600'}`}>Tu Respuesta</span>
                     <div className={`font-bold ${isCorrect ? 'text-green-900' : 'text-red-900'}`}>
-                      {q.optionsAreLatex ? <MathView latex={userAnswerText} inline /> : userAnswerText || '(Vacío)'}
+                      {userAnswerText ? (q.optionsAreLatex || isLatexLike(userAnswerText) ? <MathView latex={userAnswerText} inline /> : userAnswerText) : '(Vacío)'}
                     </div>
                   </div>
                   {!isCorrect && (
                     <div className="bg-green-50 border border-green-200 p-3 rounded-xl">
                       <span className="text-[10px] font-black uppercase text-green-700 block mb-1">Respuesta Correcta</span>
                       <div className="font-bold text-green-900">
-                        {q.optionsAreLatex ? <MathView latex={correctAnswerText} inline /> : correctAnswerText}
+                        {q.optionsAreLatex || isLatexLike(correctAnswerText) ? <MathView latex={correctAnswerText} inline /> : correctAnswerText}
                       </div>
                     </div>
                   )}
@@ -309,7 +260,11 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
                 {q.explanation && (
                   <div className="bg-[#FFF9E6] border-l-4 border-[#F7CA38] p-3 text-sm font-bold text-[#1E1E24]/80">
                     <span className="text-[10px] font-black uppercase text-[#F59E0B] block mb-1">Explicación</span>
-                    <MathView latex={q.explanation.includes('\\') || q.explanation.includes('^') || q.explanation.includes('=') ? q.explanation : `\\text{${q.explanation}}`} />
+                    {q.explanation.includes(' ') && !q.explanation.includes('\\text') ? (
+                      <span>{q.explanation}</span>
+                    ) : (
+                      <MathView latex={q.explanation} />
+                    )}
                   </div>
                 )}
               </div>
@@ -322,7 +277,8 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
 
   // Final Summary Screen
   if (isFinished) {
-    const passed = score >= challenge.passingScore;
+    const passingTarget = Math.min(totalQ, (challenge.passingScore && challenge.passingScore <= totalQ) ? challenge.passingScore : Math.ceil(totalQ * 0.6));
+    const passed = score >= passingTarget;
 
     return (
       <div className="fixed inset-0 z-50 bg-[#6F78DB] text-white flex flex-col font-jakarta">
@@ -360,7 +316,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
                   : 'bg-[#EF4444] text-white border-[#1E1E24]'
               }`}
             >
-              {passed ? '¡DESAFÍO COMPLETADO!' : 'NO ALCANZADO (MÍNIMO 3/5)'}
+              {passed ? '¡DESAFÍO COMPLETADO!' : `NO ALCANZADO (MÍNIMO ${passingTarget}/${totalQ})`}
             </span>
             <h2 className="text-2xl font-black text-[#1E1E24] tracking-tight">
               {passed ? '¡Excelente Trabajo!' : 'Sigue Practicando'}
@@ -368,7 +324,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
             <p className="text-xs font-semibold text-[#4A4E69] mt-1">
               {passed
                 ? `Aprobaste con ${score} de ${totalQ} respuestas correctas.`
-                : `Obtuviste ${score} de ${totalQ}. Necesitas al menos 3/5 para aprobar.`}
+                : `Obtuviste ${score} de ${totalQ}. Necesitas al menos ${passingTarget}/${totalQ} para aprobar.`}
             </p>
           </div>
 
@@ -390,7 +346,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
                 Requisito
               </span>
               <span className="text-sm font-black text-[#22C55E]">
-                3/5 Aciertos
+                {passingTarget}/{totalQ} Aciertos
               </span>
             </div>
 
@@ -424,7 +380,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
               className="w-full py-3.5 bg-[#F7CA38] hover:bg-[#ffce38] text-[#1E1E24] border-2 border-[#1E1E24] font-black text-xs uppercase tracking-wider rounded-full shadow-md cursor-pointer flex items-center justify-center gap-2 transition-transform active:scale-95"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Practicar otras 5 preguntas</span>
+              <span>Practicar otras {totalQ} preguntas</span>
             </button>
 
             <button
@@ -500,7 +456,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
         {/* Challenge Header & Illustration */}
         <div className="mb-2">
           <span className="text-[10px] font-black uppercase tracking-wider text-[#F7CA38] bg-[#1E1E24]/30 px-3 py-1 rounded-full border border-white/20">
-            Pregunta {currentIndex + 1} de {totalQ} · Meta: ≥ 3/5
+            Pregunta {currentIndex + 1} de {totalQ} · Meta: ≥ {Math.min(totalQ, (challenge.passingScore && challenge.passingScore <= totalQ) ? challenge.passingScore : Math.ceil(totalQ * 0.6))}/{totalQ}
           </span>
         </div>
 
@@ -542,7 +498,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
         {/* Section Label */}
         <div className="w-full text-left pl-1 mb-2">
           <span className="text-[11px] font-black uppercase tracking-widest text-white/90">
-            SELECCIONA TU RESPUESTA
+            {currentQ.inputType === 'text' ? 'ESCRIBE TU RESPUESTA' : 'SELECCIONA TU RESPUESTA'}
           </span>
         </div>
 
@@ -553,7 +509,7 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
               value={textInput}
               onChange={setTextInput}
               disabled={isChecked}
-              onEnter={handleCheckAnswer}
+              onEnter={handleConfirmOrNext}
               placeholder="Escribe tu respuesta..."
             />
           </div>
@@ -623,12 +579,21 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
                 <span className="font-black block uppercase">
                   {isCurrentCorrect ? '¡Correcto! (+1 Acierto)' : 'Respuesta Incorrecta'}
                 </span>
-                <p className="opacity-95">
-                  {currentQ.inputType === 'text' 
-                    ? `La respuesta correcta era ${currentQ.correctKey}` 
-                    : `La opción correcta era la ${currentQ.correctKey}: ${currentQ.options?.find(o => o.key === currentQ.correctKey)?.text}`
-                  }
-                </p>
+                <div className="opacity-95 mt-0.5">
+                  {(() => {
+                    const correctRaw = currentQ.inputType === 'text'
+                      ? (currentQ.correctDisplay || currentQ.correctKey)
+                      : (currentQ.options?.find(o => o.key === currentQ.correctKey)?.text || currentQ.correctKey);
+                    const renderVal = currentQ.optionsAreLatex || isLatexLike(correctRaw)
+                      ? <MathView latex={correctRaw} inline />
+                      : <span>{correctRaw}</span>;
+                    return currentQ.inputType === 'text' ? (
+                      <span>La respuesta correcta era: {renderVal}</span>
+                    ) : (
+                      <span>La opción correcta era la {currentQ.correctKey}: {renderVal}</span>
+                    );
+                  })()}
+                </div>
               </div>
             </motion.div>
           )}

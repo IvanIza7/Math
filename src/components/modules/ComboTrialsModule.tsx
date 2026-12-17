@@ -15,6 +15,8 @@ import { IntegrativeExam } from '../IntegrativeExam';
 import { saveChallengeAttempt } from '../../utils/history';
 import { ChallengeHistoryModal } from '../ChallengeHistoryModal';
 import { PorcentajesDifficultyModal } from '../PorcentajesDifficultyModal';
+import { ArenaDifficultyModal, ArenaDifficultyMode } from '../ArenaDifficultyModal';
+import { prepareQuestionsForDifficulty } from '../../utils/mathAnswerAudit';
 import { PorcentajesIntegradoresRunner } from '../PorcentajesIntegradoresRunner';
 import { ConversionUnidadesRunner } from '../ConversionUnidadesRunner';
 import { BarChart2, PieChart, ArrowLeftRight, Percent } from 'lucide-react';
@@ -47,6 +49,7 @@ export const ComboTrialsModule: React.FC<ComboTrialsModuleProps> = ({
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const [historyFilter, setHistoryFilter] = useState<string | null>(null);
   const [isPorcentajesModalOpen, setIsPorcentajesModalOpen] = useState<boolean>(false);
+  const [pendingDifficultyChallenge, setPendingDifficultyChallenge] = useState<ArenaChallenge | null>(null);
   const [isIntegradoresActive, setIsIntegradoresActive] = useState<boolean>(false);
   const [isConversionActive, setIsConversionActive] = useState<boolean>(false);
 
@@ -601,6 +604,18 @@ export const ComboTrialsModule: React.FC<ComboTrialsModuleProps> = ({
                             100
                           </div>
                         </>
+                      ) : challenge.id === 'desafio-agrupacion-leyes' ? (
+                        <>
+                          <div className="w-7 h-7 rounded-md border border-[#1E1E24] flex items-center justify-center text-xs font-black bg-[#14B8A6] text-white shadow-2xs">
+                            {'{[ ]}'}
+                          </div>
+                          <div className="w-8 h-7 rounded-md border border-[#1E1E24] flex items-center justify-center text-[10px] font-black bg-white text-[#1E1E24] shadow-2xs">
+                            x⁻ⁿ
+                          </div>
+                          <div className="w-7 h-7 rounded-md border border-[#1E1E24] flex items-center justify-center text-[10px] font-black bg-[#F7CA38] text-[#1E1E24] shadow-2xs">
+                            1/xⁿ
+                          </div>
+                        </>
                       ) : (
                         [idx === 0 ? '-3' : idx === 1 ? '½' : idx === 2 ? 'x²' : 'a²', idx === 0 ? '×' : idx === 1 ? '+' : idx === 2 ? '·' : '-', idx === 0 ? '-4' : idx === 1 ? '¾' : idx === 2 ? 'x³' : 'b²'].map((val, i) => (
                           <div
@@ -637,25 +652,7 @@ export const ComboTrialsModule: React.FC<ComboTrialsModuleProps> = ({
                             setIsPorcentajesModalOpen(true);
                             return;
                           }
-                          setActiveChallenge(challenge);
-                          saveActiveHeroSession({
-                            id: `active-${challenge.id}`,
-                            type: 'arena-challenge',
-                            title: challenge.title,
-                            subtitle: `${challenge.totalExercises} ejercicios · Meta 3/5`,
-                            badge: 'ARENA · EN PROGRESO',
-                            progressText: '5 preguntas por intento',
-                            progressPercent: isCompleted ? 100 : 50,
-                            totalSteps: 5,
-                            currentStep: 1,
-                            bgGradient: 'bg-gradient-to-br from-[#F7CA38] via-[#FBBF24] to-[#F59E0B]',
-                            textColor: 'text-[#1E1E24]',
-                            badgeBg: 'bg-[#1E1E24] text-white font-black',
-                            ctaBg: 'bg-[#1E1E24] text-white font-black',
-                            theme: 'arithmetic',
-                            actionPayload: { challengeId: challenge.id },
-                            lastUpdated: Date.now(),
-                          });
+                          setPendingDifficultyChallenge(challenge);
                         }}
                         className={`flex-1 min-w-[120px] py-3 border-2 border-[#1E1E24] shadow-[4px_4px_0px_0px_#1E1E24] active:translate-y-1 active:translate-x-1 active:shadow-none font-black text-[10px] sm:text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                           challenge.id === 'desafio-conversion-unidades'
@@ -958,6 +955,42 @@ export const ComboTrialsModule: React.FC<ComboTrialsModuleProps> = ({
         onOpenIntegradores={() => {
           setIsPorcentajesModalOpen(false);
           setIsIntegradoresActive(true);
+        }}
+      />
+
+      <ArenaDifficultyModal
+        isOpen={pendingDifficultyChallenge !== null}
+        challenge={pendingDifficultyChallenge}
+        onClose={() => setPendingDifficultyChallenge(null)}
+        onStart={(selectedChallenge, mode: ArenaDifficultyMode) => {
+          const preparedQuestions = prepareQuestionsForDifficulty(selectedChallenge.questions, mode);
+          const preparedChallenge: ArenaChallenge = {
+            ...selectedChallenge,
+            shortTitle: `${selectedChallenge.shortTitle} (${mode === 'facil' ? 'Fácil' : 'Difícil'})`,
+            passingScore: 3,
+            questions: preparedQuestions,
+          };
+          (preparedChallenge as any).sessionQuestionCount = 5;
+          setActiveChallenge(preparedChallenge);
+          saveActiveHeroSession({
+            id: `active-${selectedChallenge.id}`,
+            type: 'arena-challenge',
+            title: selectedChallenge.title,
+            subtitle: `${selectedChallenge.totalExercises} ejercicios · Meta 3/5`,
+            badge: `ARENA · ${mode === 'facil' ? 'FÁCIL' : 'DIFÍCIL'}`,
+            progressText: '5 preguntas por intento',
+            progressPercent: completedRecords[selectedChallenge.id]?.completed ? 100 : 50,
+            totalSteps: 5,
+            currentStep: 1,
+            bgGradient: 'bg-gradient-to-br from-[#F7CA38] via-[#FBBF24] to-[#F59E0B]',
+            textColor: 'text-[#1E1E24]',
+            badgeBg: 'bg-[#1E1E24] text-white font-black',
+            ctaBg: 'bg-[#1E1E24] text-white font-black',
+            theme: 'arithmetic',
+            actionPayload: { challengeId: selectedChallenge.id },
+            lastUpdated: Date.now(),
+          });
+          setPendingDifficultyChallenge(null);
         }}
       />
     </div>

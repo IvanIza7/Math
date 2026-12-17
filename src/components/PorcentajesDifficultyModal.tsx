@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Play, ArrowLeft, Trophy, Sparkles, CheckCircle2, Zap, Target, Award, ChevronRight, Layers } from 'lucide-react';
 import { PORCENTAJES_LEVELS_INFO, PorcentajesDifficulty, DifficultyLevelInfo } from '../data/porcentajesChallenges';
 import { ArenaChallenge } from '../data/arenaChallengesData';
+import { prepareQuestionsForDifficulty } from '../utils/mathAnswerAudit';
 import { playSound } from '../utils/sound';
 
 interface PorcentajesDifficultyModalProps {
@@ -21,7 +22,8 @@ export const PorcentajesDifficultyModal: React.FC<PorcentajesDifficultyModalProp
   onOpenIntegradores,
 }) => {
   const [selectedDifficulty, setSelectedDifficulty] = useState<PorcentajesDifficulty>('basico');
-  const [questionCount, setQuestionCount] = useState<number>(10);
+  const [questionCount, setQuestionCount] = useState<number>(5);
+  const [answerMode, setAnswerMode] = useState<'facil' | 'dificil'>('facil');
 
   if (!isOpen) return null;
 
@@ -29,10 +31,11 @@ export const PorcentajesDifficultyModal: React.FC<PorcentajesDifficultyModalProp
 
   const handleLaunch = () => {
     playSound('click');
+    const preparedQuestions = prepareQuestionsForDifficulty(currentLevelInfo.questions, answerMode);
     const customChallenge: ArenaChallenge = {
       id: `desafio-porcentajes-${selectedDifficulty}`,
-      title: `DESAFÍO: PORCENTAJES (${currentLevelInfo.name.toUpperCase()})`,
-      shortTitle: `Porcentajes: ${currentLevelInfo.name}`,
+      title: `DESAFÍO: PORCENTAJES (${currentLevelInfo.name.toUpperCase()} · ${answerMode === 'facil' ? 'FÁCIL' : 'DIFÍCIL'})`,
+      shortTitle: `Porcentajes: ${currentLevelInfo.name} (${answerMode === 'facil' ? 'Fácil' : 'Difícil'})`,
       description: currentLevelInfo.description,
       totalExercises: currentLevelInfo.totalQuestions,
       passingScore: Math.ceil(questionCount * 0.6),
@@ -40,7 +43,7 @@ export const PorcentajesDifficultyModal: React.FC<PorcentajesDifficultyModalProp
       bgGradient: selectedDifficulty === 'basico' ? 'from-[#22C55E] to-[#16A34A]' : selectedDifficulty === 'intermedio' ? 'from-[#F59E0B] to-[#D97706]' : 'from-[#EF4444] to-[#DC2626]',
       badgeBg: 'bg-[#1E1E24] text-white',
       hasDifficulties: true,
-      questions: currentLevelInfo.questions,
+      questions: preparedQuestions,
     };
     (customChallenge as any).sessionQuestionCount = questionCount;
     onStartQuiz(customChallenge, selectedDifficulty, questionCount);
@@ -48,7 +51,7 @@ export const PorcentajesDifficultyModal: React.FC<PorcentajesDifficultyModalProp
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs font-jakarta overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 backdrop-blur-md font-jakarta overflow-y-auto">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -179,10 +182,47 @@ export const PorcentajesDifficultyModal: React.FC<PorcentajesDifficultyModalProp
               })}
             </div>
 
+            {/* Answer Mode Selector: Fácil vs Difícil */}
+            <div className="space-y-2 pt-1">
+              <span className="text-[11px] font-black uppercase tracking-wider text-[#8A909F] dark:text-gray-400 block">
+                2. Modo de Respuesta (Dificultad):
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
+                    playSound('click');
+                    setAnswerMode('facil');
+                  }}
+                  className={`p-3 rounded-2xl border-2 border-[#1E1E24] text-left transition-all cursor-pointer ${
+                    answerMode === 'facil'
+                      ? 'bg-[#22C55E] text-white shadow-[3px_3px_0px_0px_#1E1E24] font-black'
+                      : 'bg-white dark:bg-[#1E202E] text-[#1E1E24] dark:text-white font-bold shadow-xs'
+                  }`}
+                >
+                  <span className="text-xs font-black block">Fácil · Opción Múltiple</span>
+                  <span className={`text-[10px] block ${answerMode === 'facil' ? 'text-white/90' : 'text-[#8A909F]'}`}>4 opciones A/B/C/D</span>
+                </button>
+                <button
+                  onClick={() => {
+                    playSound('click');
+                    setAnswerMode('dificil');
+                  }}
+                  className={`p-3 rounded-2xl border-2 border-[#1E1E24] text-left transition-all cursor-pointer ${
+                    answerMode === 'dificil'
+                      ? 'bg-[#F97316] text-white shadow-[3px_3px_0px_0px_#1E1E24] font-black'
+                      : 'bg-white dark:bg-[#1E202E] text-[#1E1E24] dark:text-white font-bold shadow-xs'
+                  }`}
+                >
+                  <span className="text-xs font-black block">Difícil · Teclado</span>
+                  <span className={`text-[10px] block ${answerMode === 'dificil' ? 'text-white/90' : 'text-[#8A909F]'}`}>Escribe la respuesta</span>
+                </button>
+              </div>
+            </div>
+
             {/* Question count selector */}
             <div className="space-y-2 pt-1">
               <span className="text-[11px] font-black uppercase tracking-wider text-[#8A909F] dark:text-gray-400 block">
-                2. Cantidad de Preguntas por Ronda:
+                3. Cantidad de Preguntas por Ronda:
               </span>
               <div className="grid grid-cols-3 gap-2">
                 {[
