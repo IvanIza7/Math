@@ -368,79 +368,6 @@ export const VOLUMES_DATA: VolumeData[] = [
   {
     code: 'VOL-03',
     label: 'III',
-    title: 'Geometría Analítica',
-    subtitle: 'y Plano Cartesiano',
-    color: '#f472b6',
-    bgShade: '#f472b612',
-    progress: 0,
-    total: 1,
-    topics: [
-      {
-        id: 'vol3-t1',
-        title: 'Plano Cartesiano y Regiones',
-        conceptSummary: 'Sistema de coordenadas por dos rectas perpendiculares (Eje x Abscisas, Eje y Ordenadas).',
-        subtopics: [
-          'Eje X (Abscisas), Eje Y (Ordenadas) y Origen (0,0)',
-          'División en los IV Cuadrantes y signos de (x,y)',
-          'Localización de puntos en el plano',
-          'Desigualdades e Inecuaciones con regiones sombreadas y líneas continuas/punteadas'
-        ],
-        latexFormulas: [
-          { title: 'Coordenada Punto', latex: 'P(x, y) = (\\text{Abscisa}, \\text{Ordenada})', explanation: 'Ubicación biunívoca en el plano cartesiano.' },
-          { title: 'Región de Inecuación', latex: 'y > m x + b \\quad \\text{o} \\quad x \\le a', explanation: 'Semiplano sombreado delimitado por una recta frontera.' }
-        ],
-        keyConcepts: [
-          { term: 'Abscisa (x)', definition: 'Distancia horizontal al eje vertical Y.', bgPill: '#f472b6' },
-          { term: 'Ordenada (y)', definition: 'Distancia vertical al eje horizontal X.', bgPill: '#38bdf8' },
-          { term: 'Frontera Punteada', definition: 'Se usa para desigualdades estrictas (< o >).', bgPill: '#ffd600' }
-        ],
-        invisibleTrick: 'Para evaluar qué lado de la recta sombrear, prueba con el punto (0,0) en la inecuación.',
-        exercisesToPut: [
-          'Ubicación de pares ordenados en los cuadrantes del plano cartesiano',
-          'Graficación de regiones de desigualdad (ejemplo: x > a o y ≤ b)'
-        ],
-        widgetType: 'cartesian-plotter'
-      }
-    ]
-  },
-  {
-    code: 'VOL-04',
-    label: 'IV',
-    title: 'Geometría Plana',
-    subtitle: 'Ángulos y Figuras',
-    color: '#fb923c',
-    bgShade: '#fb923c12',
-    progress: 0,
-    total: 1,
-    topics: [
-      {
-        id: 'vol4-t1',
-        title: 'Rectas, Ángulos y Figuras Planas',
-        conceptSummary: 'Rectas Paralelas y Perpendiculares.',
-        subtopics: [
-          'Rectas Paralelas, Perpendiculares y Mediatriz',
-          'Clasificación de Ángulos: Agudo, Recto, Obtuso, Llano, Entrante y Perigonal',
-          'Clasificación de Cuadriláteros: Paralelogramos (cuadrado, rectángulo, rombo, romboide)',
-          'Trapecios (rectángulo, isósceles, escaleno) y Trapezoides (simétrico, asimétrico)'
-        ],
-        latexFormulas: [
-          { title: 'Suma de Ángulos de Cuadrilátero', latex: 'S = (4 - 2) \\times 180^\\circ = 360^\\circ', explanation: 'Todo cuadrilátero suma 360° en sus ángulos internos.' },
-          { title: 'Ángulo Recto', latex: '\\theta = 90^\\circ \\iff r_1 \\perp r_2', explanation: 'Las rectas perpendiculares forman un ángulo de 90°.' }
-        ],
-        keyConcepts: [
-          { term: 'Paralelogramos', definition: 'Cuadriláteros con dos pares de lados opuestos paralelos.', bgPill: '#fb923c' },
-          { term: 'Mediatriz', definition: 'Recta perpendicular que corta a un segmento en su punto medio exacto.', bgPill: '#00e676' }
-        ],
-        invisibleTrick: 'Las diagonales de un rombo siempre se cruzan formando un ángulo de 90° exactos.',
-        exercisesToPut: [
-          'Identificación y clasificación visual de tipos de rectas, ángulos según sus grados y cuadriláteros según la igualdad o paralelismo de sus lados'
-        ]
-      }
-    ]
-  },
-  {
-    code: 'VOL-05',
-    label: 'V',
     title: 'Trigonometría',
     subtitle: 'y Triángulos',
     color: '#38bdf8',
@@ -449,7 +376,7 @@ export const VOLUMES_DATA: VolumeData[] = [
     total: 1,
     topics: [
       {
-        id: 'vol5-t1',
+        id: 'vol3-t1',
         title: 'Razones Trigonométricas y Resolución de Triángulos',
         conceptSummary: 'Razones en triángulos rectángulos: Seno (co/h), Coseno (ca/h), Tangente (co/ca), Cotangente (ca/co), Secante (h/ca) y Cosecante (h/co).',
         subtopics: [

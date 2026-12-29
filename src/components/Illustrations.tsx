@@ -618,7 +618,7 @@ export const TopicThumbnail: React.FC<{ type: string; color: string }> = ({ type
         className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-lg"
         style={{ backgroundColor: color, color: '#1E1E24' }}
       >
-        {type === 'VOL-01' ? '🔢' : type === 'VOL-02' ? '📐' : type === 'VOL-03' ? '📈' : type === 'VOL-04' ? '🔶' : '🔺'}
+        {type === 'VOL-01' ? '🔢' : type === 'VOL-02' ? '📐' : '🔺'}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
@@ -22,6 +22,7 @@ import { EJERCICIOS_INTEGRADORES, EjercicioIntegrador } from '../data/porcentaje
 import { EtapaModal } from './EtapaModal';
 import { PorcentajesAuditModal } from './PorcentajesAuditModal';
 import { playSound } from '../utils/sound';
+import { saveChallengeAttempt } from '../utils/history';
 
 interface PorcentajesIntegradoresRunnerProps {
   onClose: () => void;
@@ -36,6 +37,7 @@ export const PorcentajesIntegradoresRunner: React.FC<PorcentajesIntegradoresRunn
   const [activeModalStage, setActiveModalStage] = useState<1 | 2 | 3 | null>(null);
   const [isAuditOpen, setIsAuditOpen] = useState<boolean>(false);
   const [showVictoryModal, setShowVictoryModal] = useState<boolean>(false);
+  const startTimeRef = useRef<number>(Date.now());
 
   // Completed map: { [exerciseId]: { etapa1: boolean, etapa2: boolean, etapa3: boolean } }
   const [completedMap, setCompletedMap] = useState<
@@ -107,6 +109,15 @@ export const PorcentajesIntegradoresRunner: React.FC<PorcentajesIntegradoresRunn
 
       if (allDone) {
         onAwardXp(120, 'ALL_INTEGRADORES_COMPLETED', 'porcentajes-integradores-master');
+        saveChallengeAttempt({
+          challengeId: 'desafio-porcentajes-integradores',
+          type: 'arena',
+          title: 'Porcentajes Integradores (3 Etapas)',
+          timeSeconds: Math.max(1, (Date.now() - startTimeRef.current) / 1000),
+          score: 10,
+          maxScore: 10,
+          completedAll: true,
+        });
         setTimeout(() => setShowVictoryModal(true), 800);
       }
     }

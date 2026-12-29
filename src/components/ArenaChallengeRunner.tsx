@@ -160,8 +160,12 @@ export const ArenaChallengeRunner: React.FC<ArenaChallengeRunnerProps> = ({
           playSound('click');
         }
 
+        const finalElapsedSeconds = Math.max(0.01, (Date.now() - startTimeRef.current) / 1000);
+        const answeredCount = answerHistory.filter(Boolean).length;
         setIsFinished(true);
-        onComplete(finalScore, totalQ, passed, elapsedMs / 1000);
+        if (answeredCount === totalQ && totalQ > 0) {
+          onComplete(finalScore, totalQ, passed, finalElapsedSeconds);
+        }
       }
     }
   };

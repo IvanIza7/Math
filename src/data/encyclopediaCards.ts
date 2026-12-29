@@ -503,80 +503,9 @@ export const ENCYCLOPEDIA_CARDS: EncyclopediaCard[] = [
     ],
     tips: 'Multiplicar bases = Sumar exponentes. Exponente negativo no cambia el signo del número: 2⁻³ = 1/8. Para extraer de una raíz, forma grupos iguales al índice (parejas para raíz cuadrada, tercias para raíz cúbica).'
   },
-
-  // Geometría Analítica
-  {
-    id: 'vol3-t1',
-    categoria: 'Geometría Analítica',
-    color: '#f472b6',
-    titulo: 'Plano Cartesiano y Regiones',
-    resumen: 'Sistema de ejes coordenados (X, Y) e inecuaciones.',
-    teoria: [
-      { title: 'Punto', content: 'P(x, y) = (\\text{Abscisa horizontal}, \\text{Ordenada vertical})', isLatex: true },
-      { title: 'Cuadrantes', content: 'I (+,+), II (-,+), III (-,-), IV (+,-).', isLatex: false }
-    ],
-    ejemplos: [
-      {
-        problem: '¿En qué cuadrante se ubica el punto (-3, 5)?',
-        steps: [
-          'El valor de x (abscisa) es negativo (-3).',
-          'El valor de y (ordenada) es positivo (5).',
-          'La combinación (-,+) pertenece al segundo cuadrante.',
-          'Respuesta: Cuadrante II'
-        ]
-      },
-      {
-        problem: 'Si y > 2x, ¿el punto (1, 4) pertenece a la región solución?',
-        steps: [
-          'Sustituimos x=1, y=4 en la inecuación: 4 > 2(1)',
-          'Resolvemos el lado derecho: 4 > 2',
-          'La declaración es VERDADERA, por lo tanto el punto está dentro de la región sombreada.',
-          'Respuesta: Sí pertenece.'
-        ]
-      }
-    ],
-    tips: 'Para evaluar rápidamente de qué lado de una recta sombrear, prueba con el Origen (0,0) en tu inecuación.',
-    widgetType: 'cartesian-plotter'
-  },
-
-  // Geometría Plana
-  {
-    id: 'vol4-t1',
-    categoria: 'Geometría Plana',
-    color: '#fb923c',
-    titulo: 'Rectas, Ángulos y Figuras Planas',
-    resumen: 'Clasificación de líneas, ángulos (0° a 360°) y polígonos.',
-    teoria: [
-      { title: 'Ángulo Recto', content: '\\theta = 90^\\circ \\iff r_1 \\perp r_2', isLatex: true },
-      { title: 'Suma Cuadrilátero', content: 'S = (4 - 2) \\times 180^\\circ = 360^\\circ', isLatex: true },
-      { title: 'Paralelogramo', content: 'Cuadrilátero con lados opuestos paralelos.', isLatex: false }
-    ],
-    ejemplos: [
-      {
-        problem: 'Calcula el ángulo restante en un triángulo donde dos de sus ángulos miden 50° y 60°.',
-        steps: [
-          'Sabemos que la suma de ángulos internos de cualquier triángulo es siempre 180°.',
-          'Sumamos los conocidos: 50° + 60° = 110°',
-          'Restamos del total: 180° - 110° = 70°',
-          'Respuesta: 70°'
-        ]
-      },
-      {
-        problem: '¿Cuánto suman los ángulos interiores de un hexágono?',
-        steps: [
-          'Usamos la fórmula general de polígonos: S = (n - 2) \\times 180°',
-          'Para un hexágono, n = 6. Sustituimos: (6 - 2) \\times 180°',
-          'S = 4 \\times 180° = 720°',
-          'Respuesta: 720°'
-        ]
-      }
-    ],
-    tips: 'Las diagonales de un Rombo siempre se cruzan formando exactamente ángulos de 90° (perpendiculares).'
-  },
-
   // Trigonometría
   {
-    id: 'vol5-t1',
+    id: 'vol3-t1',
     categoria: 'Trigonometría',
     color: '#38bdf8',
     titulo: 'Razones Trigonométricas y Triángulos',

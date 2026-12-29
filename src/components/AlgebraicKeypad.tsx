@@ -130,7 +130,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
   const handleInsertChar = useCallback(
     (char: string) => {
       if (disabled) return;
-      playSound('tap');
+      playSound('click');
 
       if (cursor.loc === 'frac') {
         const nextNodes = nodes.map((n) => {
@@ -231,7 +231,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
 
   const handleDelete = useCallback(() => {
     if (disabled) return;
-    playSound('tap');
+    playSound('click');
 
     if (cursor.loc === 'frac') {
       const target = nodes.find((n) => n.type === 'frac' && n.id === cursor.id);
@@ -323,8 +323,133 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
     onChange('');
   }, [disabled, onChange]);
 
+  const handleToggleSignAll = useCallback(() => {
+    if (disabled) return;
+    playSound('click');
+
+    if (nodes.length === 0) {
+      commitNodes([{ type: 'text', id: nextId('t'), value: '-' }]);
+      return;
+    }
+
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+
+    // Check if entire expression is wrapped as -( ... )
+    if (
+      first.type === 'text' &&
+      first.value.startsWith('-(') &&
+      last.type === 'text' &&
+      last.value.endsWith(')')
+    ) {
+      // Verify the '(' in '-(' closes only at the final ')'
+      let depth = 0;
+      let wrapsEntire = true;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.type !== 'text') continue;
+        const startJ = i === 0 ? 1 : 0; // start at '(' of '-('
+        for (let j = startJ; j < n.value.length; j++) {
+          const ch = n.value[j];
+          if (ch === '(') depth++;
+          else if (ch === ')') {
+            depth--;
+            const isVeryLastChar = i === nodes.length - 1 && j === n.value.length - 1;
+            if (depth === 0 && !isVeryLastChar) {
+              wrapsEntire = false;
+              break;
+            }
+          }
+        }
+        if (!wrapsEntire) break;
+      }
+
+      if (wrapsEntire && depth === 0) {
+        const nextNodes = nodes
+          .map((n, idx) => {
+            if (n.type !== 'text') return n;
+            let val = n.value;
+            if (idx === 0) val = val.slice(2);
+            if (idx === nodes.length - 1) val = val.slice(0, -1);
+            return { ...n, value: val };
+          })
+          .filter((n) => !(n.type === 'text' && n.value === ''));
+        commitNodes(nextNodes);
+        return;
+      }
+    }
+
+    // Check if expression starts with '-' (single term / fraction / root)
+    if (first.type === 'text' && first.value.startsWith('-')) {
+      const restFirst = first.value.slice(1);
+      const nextNodes =
+        restFirst === ''
+          ? nodes.slice(1)
+          : [{ ...first, value: restFirst }, ...nodes.slice(1)];
+      commitNodes(nextNodes);
+      return;
+    }
+
+    // Otherwise expression is positive: strip leading '+' if any, then negate whole expression
+    const cleanedNodes =
+      first.type === 'text' && first.value.startsWith('+')
+        ? first.value.slice(1) === ''
+          ? nodes.slice(1)
+          : [{ ...first, value: first.value.slice(1) }, ...nodes.slice(1)]
+        : nodes;
+
+    if (cleanedNodes.length === 0) {
+      commitNodes([{ type: 'text', id: nextId('t'), value: '-' }]);
+      return;
+    }
+
+    // Check if there is a top-level + or - inside the expression
+    let depth = 0;
+    let hasTopLevelAddSub = false;
+    for (let i = 0; i < cleanedNodes.length; i++) {
+      const n = cleanedNodes[i];
+      if (n.type !== 'text') continue;
+      for (let j = 0; j < n.value.length; j++) {
+        const ch = n.value[j];
+        if (ch === '(' || ch === '{') depth++;
+        else if (ch === ')' || ch === '}') depth = Math.max(0, depth - 1);
+        else if (depth === 0 && (ch === '+' || ch === '-')) {
+          hasTopLevelAddSub = true;
+          break;
+        }
+      }
+      if (hasTopLevelAddSub) break;
+    }
+
+    if (hasTopLevelAddSub) {
+      // Wrap whole expression in -( ... )
+      let nextNodes = [...cleanedNodes];
+      const f = nextNodes[0];
+      if (f.type === 'text') {
+        nextNodes[0] = { ...f, value: '-(' + f.value };
+      } else {
+        nextNodes = [{ type: 'text', id: nextId('t'), value: '-(' }, ...nextNodes];
+      }
+      const l = nextNodes[nextNodes.length - 1];
+      if (l.type === 'text') {
+        nextNodes[nextNodes.length - 1] = { ...l, value: l.value + ')' };
+      } else {
+        nextNodes = [...nextNodes, { type: 'text', id: nextId('t'), value: ')' }];
+      }
+      commitNodes(nextNodes);
+    } else {
+      // Single term / fraction / root: prepend '-'
+      const f = cleanedNodes[0];
+      if (f.type === 'text') {
+        commitNodes([{ ...f, value: '-' + f.value }, ...cleanedNodes.slice(1)]);
+      } else {
+        commitNodes([{ type: 'text', id: nextId('t'), value: '-' }, ...cleanedNodes]);
+      }
+    }
+  }, [disabled, nodes, commitNodes]);
+
   const handleExitBoxOrExp = useCallback(() => {
-    playSound('tap');
+    playSound('click');
     if (isExpMode) {
       setIsExpMode(false);
       return;
@@ -484,7 +609,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
                     {!disabled && (
                       <button
                         onClick={() => {
-                          playSound('tap');
+                          playSound('click');
                           commitNodes(nodes.filter((n) => n.id !== node.id));
                           if (cursor.loc === 'frac' && cursor.id === node.id) {
                             setCursor({ loc: 'end' });
@@ -503,7 +628,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
                       type="button"
                       disabled={disabled}
                       onClick={() => {
-                        playSound('tap');
+                        playSound('click');
                         setIsExpMode(false);
                         setCursor({ loc: 'frac', id: node.id, field: 'num' });
                       }}
@@ -528,7 +653,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
                       type="button"
                       disabled={disabled}
                       onClick={() => {
-                        playSound('tap');
+                        playSound('click');
                         setIsExpMode(false);
                         setCursor({ loc: 'frac', id: node.id, field: 'den' });
                       }}
@@ -557,7 +682,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
                   disabled={disabled}
                   onClick={(e) => {
                     e.stopPropagation();
-                    playSound('tap');
+                    playSound('click');
                     setIsExpMode(false);
                     setCursor({ loc: 'sqrt', id: node.id });
                   }}
@@ -722,7 +847,7 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
                     type="button"
                     disabled={disabled}
                     onClick={() => {
-                      playSound('tap');
+                      playSound('click');
                       handleInsertChar('^{2}');
                     }}
                     className="h-10 bg-white hover:bg-[#FFE600] text-[#1E1E24] border-2 border-[#1E1E24] rounded-xl font-mono font-black text-sm cursor-pointer"
@@ -755,7 +880,18 @@ export const AlgebraicKeypad: React.FC<AlgebraicKeypadProps> = ({
       </AnimatePresence>
 
       {/* Quick Sign & Operator Row (Always 1 tap away) */}
-      <div className="w-full grid grid-cols-5 gap-1.5">
+      <div className="w-full grid grid-cols-6 gap-1.5">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={handleToggleSignAll}
+          className={`h-9 border-2 border-[#1E1E24] rounded-xl font-black text-sm shadow-[2px_2px_0px_0px_#1E1E24] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer transition-all ${
+            value.startsWith('-') ? 'bg-[#FFE600] text-[#1E1E24]' : 'bg-[#F8FAFC] text-[#1E1E24]'
+          }`}
+          title="Invertir signo de toda la expresión (+/-)"
+        >
+          ±
+        </button>
         <button
           type="button"
           disabled={disabled}

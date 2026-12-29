@@ -4,6 +4,7 @@ import { ArrowLeft, RotateCcw, Undo2, Check, Sparkles, Trophy, ChevronRight, Hel
 import confetti from 'canvas-confetti';
 import { CROSS_MATH_LEVELS, CrossMathLevel, CrossMathDifficulty } from '../data/crossMathData';
 import { playSound } from '../utils/sound';
+import { saveChallengeAttempt } from '../utils/history';
 
 interface CrossMathGameProps {
   onBack: () => void;
@@ -162,6 +163,15 @@ export const CrossMathGame: React.FC<CrossMathGameProps> = ({ onBack, onAwardXp 
       }
 
       onAwardXp(currentLevel.difficulty === 'dificil' ? 100 : currentLevel.difficulty === 'medio' ? 75 : 50);
+      saveChallengeAttempt({
+        challengeId: 'crossmath',
+        type: 'arena',
+        title: `Cross Math · ${currentLevel.difficulty.toUpperCase()} #${currentLevel.levelNumber}`,
+        timeSeconds: Math.max(1, timerSeconds),
+        score: 1,
+        maxScore: 1,
+        completedAll: true,
+      });
     } else {
       playSound('error');
       setIsWrong(true);

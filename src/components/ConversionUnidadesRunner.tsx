@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
@@ -20,6 +20,7 @@ import {
 import { CONVERSION_EXERCISES, ConversionExercise } from '../data/conversionUnidadesData';
 import { MathView } from '../utils/math';
 import { playSound } from '../utils/sound';
+import { saveChallengeAttempt } from '../utils/history';
 
 interface ConversionUnidadesRunnerProps {
   onClose: () => void;
@@ -37,6 +38,7 @@ export const ConversionUnidadesRunner: React.FC<ConversionUnidadesRunnerProps> =
   const [hasChecked, setHasChecked] = useState<boolean>(false);
   const [isCorrect, setIsCorrect] = useState<boolean>(false);
   const [showVictory, setShowVictory] = useState<boolean>(false);
+  const startTimeRef = useRef<number>(Date.now());
 
   // Completed map: { [exerciseId]: boolean }
   const [completedMap, setCompletedMap] = useState<Record<number, boolean>>(() => {
@@ -103,8 +105,17 @@ export const ConversionUnidadesRunner: React.FC<ConversionUnidadesRunnerProps> =
 
       // Check if all 10 completed
       const allDone = CONVERSION_EXERCISES.every((e) => updated[e.id]);
-      if (allDone) {
+      if (allDone && !completedMap[currentExercise.id]) {
         onAwardXp(60, 'ALL_CONVERSIONS_COMPLETED', 'conversion-unidades-master');
+        saveChallengeAttempt({
+          challengeId: 'desafio-conversion-unidades',
+          type: 'arena',
+          title: 'Conversión de Unidades (Regla de 3)',
+          timeSeconds: Math.max(1, (Date.now() - startTimeRef.current) / 1000),
+          score: 10,
+          maxScore: 10,
+          completedAll: true,
+        });
         setTimeout(() => setShowVictory(true), 800);
       }
     } else {

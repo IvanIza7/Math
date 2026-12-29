@@ -138,7 +138,7 @@ export const DAILY_MATH_TRIALS: Trial[] = [
     category: 'Geometría',
     difficulty: 'Difícil',
     xp: 200,
-    volCode: 'VOL-05',
+    volCode: 'VOL-03',
     color: '#38bdf8',
     expression: 'sen(30^\\circ)',
     target: '1/2',

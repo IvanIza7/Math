@@ -134,58 +134,6 @@ export const ENCYCLOPEDIA_QUIZZES: Record<string, QuizQuestion[]> = {
   'VOL-03': [
     {
       id: 'v3-q1',
-      category: 'GEOMETRÍA ANALÍTICA',
-      question: '¿Cuál es la pendiente m de la recta que pasa por (1, 2) y (3, 8)?',
-      latex: 'm = \\frac{y_2 - y_1}{x_2 - x_1}',
-      options: [
-        { key: 'A', text: 'm = 2' },
-        { key: 'B', text: 'm = 3' },
-        { key: 'C', text: 'm = 4' },
-        { key: 'D', text: 'm = 6' },
-      ],
-      correctKey: 'B',
-      hint: 'm = (8 - 2) / (3 - 1) = 6 / 2.',
-      explanation: 'm = (8 - 2) / (3 - 1) = 6 / 2 = 3.',
-      xpReward: 50,
-    },
-    {
-      id: 'v3-q2',
-      category: 'DISTANCIA ENTRE PUNTOS',
-      question: '¿Cuál es la distancia entre el origen (0, 0) y el punto (3, 4)?',
-      latex: 'd = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}',
-      options: [
-        { key: 'A', text: 'd = 5' },
-        { key: 'B', text: 'd = 7' },
-        { key: 'C', text: 'd = 25' },
-        { key: 'D', text: 'd = 12' },
-      ],
-      correctKey: 'A',
-      hint: 'd = √(3² + 4²) = √(9 + 16) = √25.',
-      explanation: 'Triángulo pitagórico clásico 3-4-5: d = √(9 + 16) = √25 = 5.',
-      xpReward: 50,
-    },
-  ],
-  'VOL-04': [
-    {
-      id: 'v4-q1',
-      category: 'GEOMETRÍA EUCLIDIANA',
-      question: 'Si un triángulo tiene dos ángulos de 50° y 70°, ¿cuánto mide el tercer ángulo?',
-      latex: '50^\\circ + 70^\\circ + x = 180^\\circ',
-      options: [
-        { key: 'A', text: '50°' },
-        { key: 'B', text: '60°' },
-        { key: 'C', text: '70°' },
-        { key: 'D', text: '80°' },
-      ],
-      correctKey: 'B',
-      hint: 'La suma total debe ser 180°: 180 - (50 + 70).',
-      explanation: '50° + 70° = 120°. Por lo tanto, el tercer ángulo mide 180° - 120° = 60°.',
-      xpReward: 50,
-    },
-  ],
-  'VOL-05': [
-    {
-      id: 'v5-q1',
       category: 'TRIGONOMETRÍA',
       question: 'En un triángulo rectángulo, si el cateto opuesto mide 3 y la hipotenusa mide 5, ¿cuál es sen(θ)?',
       latex: '\\text{sen}(\\theta) = \\frac{\\text{Cateto Opuesto}}{\\text{Hipotenusa}}',

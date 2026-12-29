@@ -113,14 +113,17 @@ export const ComboTrialsModule: React.FC<ComboTrialsModuleProps> = ({
     }
 
     try {
-      await saveChallengeAttempt({
-        challengeId: challengeId,
-        type: 'challenge',
-        title: activeChallenge.title,
-        timeSeconds: timeSeconds,
-        score: score,
-        maxScore: total
-      });
+      if (total > 0) {
+        await saveChallengeAttempt({
+          challengeId: challengeId,
+          type: 'arena',
+          title: activeChallenge.title,
+          timeSeconds: timeSeconds,
+          score: score,
+          maxScore: total,
+          completedAll: true
+        });
+      }
     } catch (error) {
       console.error(error);
     }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
@@ -23,6 +23,7 @@ import { ASEDIO_LINEAL_LEVELS, AsedioLevel, TermItem } from '../data/asedioLinea
 import { MathView } from '../utils/math';
 import { playSound } from '../utils/sound';
 import { saveActiveHeroSession } from '../utils/activeSession';
+import { saveChallengeAttempt } from '../utils/history';
 
 interface AsedioLinealGameProps {
   onBack: () => void;
@@ -88,8 +89,11 @@ export const AsedioLinealGame: React.FC<AsedioLinealGameProps> = ({
   // Live dynamic equation string computed from current board state
   const currentEquationText = `${formatSide(leftTerms)} = ${formatSide(rightTerms)}`;
 
+  const levelStartTimeRef = useRef<number>(Date.now());
+
   // Load level and initialize
   useEffect(() => {
+    levelStartTimeRef.current = Date.now();
     setLeftTerms(level.leftTerms);
     setRightTerms(level.rightTerms);
     setSelectedTerm(null);
@@ -262,6 +266,17 @@ export const AsedioLinealGame: React.FC<AsedioLinealGameProps> = ({
 
     onAwardXp(level.xpReward);
 
+    const elapsedSecs = Math.max(0.1, (Date.now() - levelStartTimeRef.current) / 1000);
+    saveChallengeAttempt({
+      challengeId: 'asedio_lineal',
+      type: 'asedio',
+      title: `Asedio Lineal · Nivel ${level.levelNumber}`,
+      timeSeconds: elapsedSecs,
+      score: 1,
+      maxScore: 1,
+      completedAll: true,
+    });
+
     const nextLevelNum = level.levelNumber + 1;
     if (!completedLevels.includes(level.levelNumber)) {
       const updated = [...completedLevels, level.levelNumber];
@@ -278,6 +293,7 @@ export const AsedioLinealGame: React.FC<AsedioLinealGameProps> = ({
   // Reset current board
   const handleResetLevel = () => {
     playSound('click');
+    levelStartTimeRef.current = Date.now();
     setLeftTerms(level.leftTerms);
     setRightTerms(level.rightTerms);
     setSelectedTerm(null);
